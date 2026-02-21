@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rutina & Macros</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #000000;
+      --orange: #D97706;
+      --orange-dim: #92400E;
+      --orange-faint: #1C0A00;
+      --border: #2A1500;
+      --text-muted: #78350F;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--orange);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    #root { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* ── Header ── */
+    .header {
+      padding: 20px 16px 0;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--orange);
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      margin: 16px 16px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 11px 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn.active {
+      background: #000;
+      color: var(--orange);
+      border-bottom: 2px solid var(--orange);
+    }
+
+    /* ── Content ── */
+    .content {
+      flex: 1;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--orange-dim);
+    }
+
+    /* ── Rutina ── */
+    .exercise-list { display: flex; flex-direction: column; }
+    .exercise-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .exercise-item:last-child { border-bottom: none; }
+    .exercise-top-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .exercise-check {
+      width: 20px; height: 20px;
+      border: 2px solid var(--orange-dim);
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .exercise-check.done {
+      background: var(--orange);
+      border-color: var(--orange);
+    }
+    .exercise-check.done::after {
+      content: '✓';
+      color: #000;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .exercise-info { flex: 1; min-width: 0; }
+    .exercise-name {
+      font-size: 0.95rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .exercise-name.done { opacity: 0.4; text-decoration: line-through; }
+    .exercise-sets {
+      font-size: 0.75rem;
+      color: var(--orange-dim);
+      margin-top: 2px;
+    }
+    /* ── Series rows ── */
+    .series-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-left: 30px;
+    }
+    .series-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .series-num {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      width: 14px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .delete-btn {
+      background: none;
+      border: none;
+      color: var(--orange-dim);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px;
+      border-radius: 4px;
+      transition: color 0.15s;
+    }
+    .delete-btn:hover { color: var(--orange); }
+
+    /* ── Add form ── */
+    .add-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .add-form-row { display: flex; gap: 8px; }
+    .input {
+      flex: 1;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 10px;
+      color: var(--orange);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input::placeholder { color: var(--text-muted); }
+    .input:focus { border-color: var(--orange-dim); }
+    .input-sm { width: 72px; flex: none; }
+
+    .btn {
+      background: var(--orange);
+      color: #000;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-outline {
+      background: none;
+      color: var(--orange);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--orange-dim); opacity: 1; }
+
+    /* ── Macros ── */
+    .macro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .macro-cell {
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .macro-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .macro-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .macro-unit {
+      font-size: 0.7rem;
+      color: var(--orange-dim);
+    }
+    .macro-progress {
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .macro-progress-fill {
+      height: 100%;
+      background: var(--orange);
+      border-radius: 2px;
+      transition: width 0.3s;
+    }
+
+    .macro-input-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .macro-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .macro-row-label {
+      font-size: 0.8rem;
+      color: var(--orange-dim);
+      width: 80px;
+      flex-shrink: 0;
+    }
+
+    /* ── Stats ── */
+    .stats-row {
+      display: flex;
+      gap: 10px;
+    }
+    .stat-box {
+      flex: 1;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    .stat-label {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+    }
+
+    .reset-btn {
+      font-size: 0.75rem;
+      padding: 6px 10px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding: 16px 0;
+    }
+
+    /* ── Day selector ── */
+    .day-selector {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .day-selector::-webkit-scrollbar { display: none; }
+    .day-btn {
+      flex-shrink: 0;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .day-btn.active {
+      background: #000;
+      border-color: var(--orange);
+      color: var(--orange);
+    }
+    .day-btn.completed {
+      border-color: var(--orange-dim);
+      color: var(--orange-dim);
+    }
+    .day-btn.completed::after {
+      content: ' ✓';
+      font-size: 0.7rem;
+    }
+
+    /* ── Day header card ── */
+    .day-header-card {
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .day-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .day-subtitle {
+      font-size: 0.75rem;
+      color: var(--orange-dim);
+      margin-top: 3px;
+    }
+    .day-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 10px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .day-badge.gym { border-color: var(--orange-dim); color: var(--orange); }
+    .day-badge.cardio { border-color: #1a3300; color: #65a30d; }
+    .day-badge.descanso { border-color: #1a1a2e; color: #818cf8; }
+
+    /* ── Exercise log inputs ── */
+    .ex-inputs {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .input-log {
+      width: 48px;
+      background: #000;
+      border: 1px solid var(--orange-dim);
+      border-radius: 5px;
+      padding: 5px 6px;
+      color: var(--orange);
+      font-size: 0.8rem;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s;
+      -moz-appearance: textfield;
+    }
+    .input-log::-webkit-inner-spin-button,
+    .input-log::-webkit-outer-spin-button { -webkit-appearance: none; }
+    .input-log::placeholder { color: var(--text-muted); }
+    .input-log:focus { border-color: var(--orange); }
+
+    /* ── Registrar btn ── */
+    .btn-register {
+      width: 100%;
+      margin-top: 4px;
+      padding: 12px;
+      font-size: 0.9rem;
+    }
+    .btn-register.done {
+      background: #1a3300;
+      color: #65a30d;
+      border: 1px solid #1a3300;
+      cursor: default;
+    }
+
+    /* ── Histórico ── */
+    .week-header {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 8px 2px 6px;
+    }
+    .hist-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .session-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+    .session-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .session-date {
+      font-size: 0.72rem;
+      color: var(--orange-dim);
+      margin-top: 2px;
+    }
+    .session-arrow {
+      color: var(--orange-dim);
+      font-size: 0.9rem;
+      flex-shrink: 0;
+      margin-left: 8px;
+    }
+    .session-body {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hist-exercise { display: flex; flex-direction: column; gap: 4px; }
+    .hist-ex-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--orange);
+    }
+    .hist-series {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .hist-serie-tag {
+      font-size: 0.72rem;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 3px 7px;
+      color: var(--orange-dim);
+      white-space: nowrap;
+    }
+    .hist-serie-tag.filled { border-color: var(--orange-dim); color: var(--orange); }
+
+    /* ── Histórico edit mode ── */
+    .hist-edit-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-edit-hist {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--orange-dim);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-edit-hist:hover { border-color: var(--orange-dim); color: var(--orange); }
+    .btn-save-hist {
+      background: var(--orange);
+      border: none;
+      border-radius: 6px;
+      padding: 5px 14px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #000;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn-save-hist:hover { opacity: 0.85; }
+    .hist-edit-serie-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    /* ── Description list (cardio/rest days) ── */
+    .desc-list { display: flex; flex-direction: column; gap: 0; }
+    .desc-item {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .desc-item:last-child { border-bottom: none; }
+    .desc-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      width: 82px;
+      flex-shrink: 0;
+    }
+    .desc-text {
+      font-size: 0.9rem;
+      color: var(--orange);
+      line-height: 1.3;
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+// ── Utils ──────────────────────────────────────────────
+function load(key, def) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }
+  catch { return def; }
+}
+function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+// ── Rutina Data ────────────────────────────────────────
+const RUTINA = {
+  1: {
+    grupo: 'Pecho + Tríceps',
+    tipo: 'gym',
+    ejercicios: [
+      { id: 1, name: 'Press banca',                  sets: '4×8-10'  },
+      { id: 2, name: 'Press inclinado mancuernas',   sets: '3×10-12' },
+      { id: 3, name: 'Aperturas cable/mancuernas',   sets: '3×12-15' },
+      { id: 4, name: 'Fondos en paralelas',           sets: '3×8-12'  },
+      { id: 5, name: 'Press francés',                sets: '3×10-12' },
+      { id: 6, name: 'Extensiones polea',            sets: '3×12-15' },
+    ],
+  },
+  2: {
+    grupo: 'Espalda + Bíceps',
+    tipo: 'gym',
+    ejercicios: [
+      { id: 1, name: 'Dominadas/jalones',   sets: '4×8-10'  },
+      { id: 2, name: 'Remo con barra',      sets: '4×8-10'  },
+      { id: 3, name: 'Remo mancuerna',      sets: '3×10-12' },
+      { id: 4, name: 'Pullover',            sets: '3×12-15' },
+      { id: 5, name: 'Curl barra',          sets: '3×10-12' },
+      { id: 6, name: 'Curl martillo',       sets: '3×10-12' },
+      { id: 7, name: 'Curl concentrado',    sets: '3×12-15' },
+    ],
+  },
+  3: {
+    grupo: 'Cardio',
+    tipo: 'cardio',
+    descripcion: [
+      { label: 'Duración',  text: '30-40 min cardio moderado' },
+      { label: 'Opción 1',  text: 'Cinta (inclinación)'        },
+      { label: 'Opción 2',  text: 'Elíptica'                   },
+      { label: 'Opción 3',  text: 'Bici estática'              },
+      { label: 'Zona FC',   text: '60-70% FCmax'               },
+    ],
+  },
+  4: {
+    grupo: 'Pierna + Core',
+    tipo: 'gym',
+    ejercicios: [
+      { id: 1, name: 'Sentadilla',              sets: '4×8-10'    },
+      { id: 2, name: 'Prensa',                  sets: '3×10-12'   },
+      { id: 3, name: 'Peso muerto rumano',       sets: '3×10-12'   },
+      { id: 4, name: 'Curl femoral',             sets: '3×12-15'   },
+      { id: 5, name: 'Extensiones cuádriceps',   sets: '3×12-15'   },
+      { id: 6, name: 'Gemelos',                  sets: '4×15-20'   },
+      { id: 7, name: 'Plancha',                  sets: '3×30-60seg' },
+      { id: 8, name: 'Abdominales',              sets: '3×15-20'   },
+    ],
+  },
+  5: {
+    grupo: 'Hombro + Accesorios',
+    tipo: 'gym',
+    ejercicios: [
+      { id: 1, name: 'Press militar',            sets: '4×8-10'  },
+      { id: 2, name: 'Elevaciones laterales',    sets: '4×12-15' },
+      { id: 3, name: 'Elevaciones frontales',    sets: '3×12-15' },
+      { id: 4, name: 'Pájaros/facepulls',        sets: '3×15-20' },
+      { id: 5, name: 'Encogimientos trapecio',   sets: '3×12-15' },
+      { id: 6, name: 'Antebrazo/agarre',         sets: '3×15-20' },
+    ],
+  },
+  6: {
+    grupo: 'Cardio HIIT',
+    tipo: 'cardio',
+    descripcion: [
+      { label: 'Duración',   text: '20-25 min HIIT'                    },
+      { label: 'Estructura', text: '30seg sprint / 60seg recuperación'  },
+      { label: 'Opción 1',   text: 'Sprints en cinta'                   },
+      { label: 'Opción 2',   text: 'Bici alta intensidad'               },
+      { label: 'Opción 3',   text: 'Remo'                               },
+    ],
+  },
+  7: {
+    grupo: 'Descanso',
+    tipo: 'descanso',
+    descripcion: [
+      { label: 'Actividad',     text: 'Descanso activo opcional' },
+      { label: 'Caminata',      text: 'Ligera 20-30 min'          },
+      { label: 'Estiramientos', text: 'Rutina de estiramientos'   },
+      { label: 'Movilidad',     text: 'Movilidad articular'       },
+    ],
+  },
+};
+
+// ── Rutina Tab ─────────────────────────────────────────
+function RutinaTab() {
+  const [activeDay, setActiveDay] = useState(() => load('rutina_activeDay', 1));
+  // progress: { [day]: [exerciseId, ...] }
+  const [progress, setProgress] = useState(() => load('rutina_progress', {}));
+  // logs: { [day]: { [exerciseId]: { kg: string, reps: string } } }
+  const [logs, setLogs] = useState(() => load('rutina_logs', {}));
+
+  useEffect(() => save('rutina_activeDay', activeDay), [activeDay]);
+  useEffect(() => save('rutina_progress', progress), [progress]);
+  useEffect(() => save('rutina_logs', logs), [logs]);
+
+  const [registered, setRegistered] = useState(false);
+
+  const registerHistory = () => {
+    const session = {
+      id: Date.now().toString(),
+      date: new Date().toISOString(),
+      dayNum: activeDay,
+      grupo: day.grupo,
+      ejercicios: day.ejercicios.map(ex => {
+        const exLog = logs[activeDay]?.[ex.id] || {};
+        const numSets = parseSets(ex.sets);
+        return {
+          id: ex.id,
+          name: ex.name,
+          sets: ex.sets,
+          series: Array.from({ length: numSets }, (_, i) => exLog[i] || {}),
+        };
+      }),
+    };
+    const hist = load('rutina_history', []);
+    hist.push(session);
+    save('rutina_history', hist);
+    setRegistered(true);
+    setTimeout(() => setRegistered(false), 2500);
+  };
+
+  const updateLog = (exId, serieIdx, field, value) => {
+    setLogs(prev => ({
+      ...prev,
+      [activeDay]: {
+        ...(prev[activeDay] || {}),
+        [exId]: {
+          ...(prev[activeDay]?.[exId] || {}),
+          [serieIdx]: {
+            ...(prev[activeDay]?.[exId]?.[serieIdx] || {}),
+            [field]: value,
+          },
+        },
+      },
+    }));
+  };
+
+  const parseSets = (setsStr) => {
+    const m = setsStr.match(/^(\d+)/);
+    return m ? parseInt(m[1], 10) : 3;
+  };
+
+  const day = RUTINA[activeDay];
+  const isGym = day.tipo === 'gym';
+
+  const doneIds = new Set(progress[activeDay] || []);
+  const total = isGym ? day.ejercicios.length : 0;
+  const doneCount = doneIds.size;
+
+  const toggleEx = (id) => {
+    setProgress(prev => {
+      const current = new Set(prev[activeDay] || []);
+      current.has(id) ? current.delete(id) : current.add(id);
+      return { ...prev, [activeDay]: [...current] };
+    });
+  };
+
+  const resetDay = () => setProgress(prev => ({ ...prev, [activeDay]: [] }));
+
+  const isDayComplete = (d) => {
+    const r = RUTINA[d];
+    if (r.tipo !== 'gym') return false;
+    const p = new Set(progress[d] || []);
+    return r.ejercicios.length > 0 && p.size === r.ejercicios.length;
+  };
+
+  const badgeLabel = { gym: 'Gimnasio', cardio: 'Cardio', descanso: 'Descanso' };
+
+  return (
+    <>
+      {/* Day selector */}
+      <div className="card" style={{ padding: '12px 14px' }}>
+        <div className="card-title" style={{ marginBottom: 10 }}>Seleccionar día</div>
+        <div className="day-selector">
+          {[1,2,3,4,5,6,7].map(d => (
+            <button
+              key={d}
+              className={`day-btn ${activeDay === d ? 'active' : ''} ${isDayComplete(d) && activeDay !== d ? 'completed' : ''}`}
+              onClick={() => setActiveDay(d)}
+            >
+              Día {d}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Day header */}
+      <div className="day-header-card">
+        <div>
+          <div className="day-title">Día {activeDay}</div>
+          <div className="day-subtitle">{day.grupo}</div>
+        </div>
+        <span className={`day-badge ${day.tipo}`}>{badgeLabel[day.tipo]}</span>
+      </div>
+
+      {/* Gym days: progress + exercise list */}
+      {isGym && (
+        <>
+          <div className="card">
+            <div className="card-header">
+              <span className="card-title">Progreso</span>
+              {doneCount > 0 && (
+                <button className="btn btn-outline reset-btn" onClick={resetDay}>
+                  Reiniciar
+                </button>
+              )}
+            </div>
+            <div className="stats-row">
+              <div className="stat-box">
+                <div className="stat-value">{doneCount}</div>
+                <div className="stat-label">Hechos</div>
+              </div>
+              <div className="stat-box">
+                <div className="stat-value">{total - doneCount}</div>
+                <div className="stat-label">Restantes</div>
+              </div>
+              <div className="stat-box">
+                <div className="stat-value">{total > 0 ? Math.round((doneCount/total)*100) : 0}%</div>
+                <div className="stat-label">Completado</div>
+              </div>
+            </div>
+            <div className="macro-progress" style={{ marginTop: 12 }}>
+              <div
+                className="macro-progress-fill"
+                style={{ width: `${total ? (doneCount/total)*100 : 0}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="card">
+            <div className="card-title" style={{ marginBottom: 8 }}>Ejercicios</div>
+            <div className="exercise-list">
+              {day.ejercicios.map(ex => {
+                const done = doneIds.has(ex.id);
+                const exLog = logs[activeDay]?.[ex.id] || {};
+                const numSets = parseSets(ex.sets);
+                return (
+                  <div key={ex.id} className="exercise-item">
+                    <div className="exercise-top-row">
+                      <div
+                        className={`exercise-check ${done ? 'done' : ''}`}
+                        onClick={() => toggleEx(ex.id)}
+                      />
+                      <div className="exercise-info">
+                        <div className={`exercise-name ${done ? 'done' : ''}`}>{ex.name}</div>
+                        <div className="exercise-sets">{ex.sets}</div>
+                      </div>
+                    </div>
+                    <div className="series-rows">
+                      {Array.from({ length: numSets }, (_, i) => {
+                        const s = exLog[i] || {};
+                        return (
+                          <div key={i} className="series-row">
+                            <span className="series-num">{i + 1}</span>
+                            <input
+                              className="input-log"
+                              type="number"
+                              min="0"
+                              placeholder="kg"
+                              value={s.kg || ''}
+                              onChange={e => updateLog(ex.id, i, 'kg', e.target.value)}
+                            />
+                            <input
+                              className="input-log"
+                              type="number"
+                              min="0"
+                              placeholder="reps"
+                              value={s.reps || ''}
+                              onChange={e => updateLog(ex.id, i, 'reps', e.target.value)}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <button
+            className={`btn btn-register ${registered ? 'done' : ''}`}
+            onClick={registerHistory}
+            disabled={registered}
+          >
+            {registered ? '✓ Registrado' : 'Registrar entrenamiento'}
+          </button>
+        </>
+      )}
+
+      {/* Cardio/rest days: description */}
+      {!isGym && (
+        <div className="card">
+          <div className="card-title" style={{ marginBottom: 8 }}>Actividad</div>
+          <div className="desc-list">
+            {day.descripcion.map((item, i) => (
+              <div key={i} className="desc-item">
+                <span className="desc-label">{item.label}</span>
+                <span className="desc-text">{item.text}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+// ── Histórico Tab ──────────────────────────────────────
+function HistoricoTab() {
+  const { useMemo } = React;
+  const [history, setHistory] = useState(() => load('rutina_history', []));
+  const [expanded, setExpanded] = useState({});
+  const [editing, setEditing]   = useState({});  // { id: true }
+  const [editData, setEditData] = useState({});  // { id: ejercicios[] deep copy }
+
+  useEffect(() => {
+    const onStorage = () => setHistory(load('rutina_history', []));
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  const grouped = useMemo(() => {
+    if (history.length === 0) return [];
+    const sorted = [...history].sort((a, b) => new Date(a.date) - new Date(b.date));
+    const firstDate = new Date(sorted[0].date);
+    firstDate.setHours(0, 0, 0, 0);
+    const weeks = {};
+    sorted.forEach(s => {
+      const d = new Date(s.date); d.setHours(0, 0, 0, 0);
+      const w = Math.floor((d - firstDate) / 604800000) + 1;
+      (weeks[w] = weeks[w] || []).push(s);
+    });
+    return Object.entries(weeks)
+      .sort(([a], [b]) => Number(b) - Number(a))
+      .map(([w, sessions]) => ({ week: Number(w), sessions: [...sessions].reverse() }));
+  }, [history]);
+
+  const toggle = id => setExpanded(p => ({ ...p, [id]: !p[id] }));
+
+  const startEdit = (s) => {
+    setEditData(p => ({
+      ...p,
+      [s.id]: s.ejercicios.map(ex => ({
+        ...ex,
+        series: ex.series.map(sr => ({ ...sr })),
+      })),
+    }));
+    setEditing(p => ({ ...p, [s.id]: true }));
+    setExpanded(p => ({ ...p, [s.id]: true }));
+  };
+
+  const cancelEdit = id => setEditing(p => ({ ...p, [id]: false }));
+
+  const saveEdit = id => {
+    const updated = history.map(s => s.id === id ? { ...s, ejercicios: editData[id] } : s);
+    setHistory(updated);
+    save('rutina_history', updated);
+    setEditing(p => ({ ...p, [id]: false }));
+  };
+
+  const updateSerie = (sessionId, exIdx, srIdx, field, val) => {
+    setEditData(p => ({
+      ...p,
+      [sessionId]: p[sessionId].map((ex, ei) =>
+        ei !== exIdx ? ex : {
+          ...ex,
+          series: ex.series.map((sr, si) => si !== srIdx ? sr : { ...sr, [field]: val }),
+        }
+      ),
+    }));
+  };
+
+  const fmtDate = str => new Date(str).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', weekday: 'short' });
+  const DAY_NAME = { 1: 'Día 1', 2: 'Día 2', 4: 'Día 4', 5: 'Día 5' };
+
+  if (history.length === 0) return (
+    <div className="empty" style={{ paddingTop: 48, lineHeight: 1.8 }}>
+      Sin entrenamientos registrados.<br />
+      Ve a Rutina y pulsa "Registrar entrenamiento".
+    </div>
+  );
+
+  return (
+    <>
+      {grouped.map(({ week, sessions }) => (
+        <div key={week}>
+          <div className="week-header">Semana {week}</div>
+          <div className="hist-stack">
+            {sessions.map(s => {
+              const isEditing = !!editing[s.id];
+              const exData = isEditing ? editData[s.id] : s.ejercicios;
+
+              return (
+                <div key={s.id} className="card">
+                  {/* Header row */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <div className="session-header" style={{ flex: 1 }} onClick={() => !isEditing && toggle(s.id)}>
+                      <div>
+                        <div className="session-title">
+                          {DAY_NAME[s.dayNum] || `Día ${s.dayNum}`} · {s.grupo}
+                        </div>
+                        <div className="session-date">{fmtDate(s.date)}</div>
+                      </div>
+                      {!isEditing && (
+                        <span className="session-arrow">{expanded[s.id] ? '▾' : '▸'}</span>
+                      )}
+                    </div>
+                    {!isEditing && (
+                      <button
+                        className="btn-edit-hist"
+                        style={{ marginLeft: 10, flexShrink: 0 }}
+                        onClick={e => { e.stopPropagation(); startEdit(s); }}
+                      >
+                        Editar
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Body: view or edit */}
+                  {(expanded[s.id] || isEditing) && (
+                    <div className="session-body">
+                      {exData.map((ex, exIdx) => (
+                        <div key={ex.id} className="hist-exercise">
+                          <div className="hist-ex-name">{ex.name}</div>
+
+                          {isEditing ? (
+                            /* Edit mode: inputs per serie */
+                            ex.series.map((sr, srIdx) => (
+                              <div key={srIdx} className="hist-edit-serie-row">
+                                <span className="series-num">{srIdx + 1}</span>
+                                <input
+                                  className="input-log"
+                                  type="number" min="0" placeholder="kg"
+                                  value={sr.kg || ''}
+                                  onChange={e => updateSerie(s.id, exIdx, srIdx, 'kg', e.target.value)}
+                                />
+                                <input
+                                  className="input-log"
+                                  type="number" min="0" placeholder="reps"
+                                  value={sr.reps || ''}
+                                  onChange={e => updateSerie(s.id, exIdx, srIdx, 'reps', e.target.value)}
+                                />
+                              </div>
+                            ))
+                          ) : (
+                            /* View mode: tags */
+                            <div className="hist-series">
+                              {ex.series.map((sr, i) => {
+                                const hasData = sr.kg || sr.reps;
+                                return (
+                                  <span key={i} className={`hist-serie-tag ${hasData ? 'filled' : ''}`}>
+                                    {i + 1}. {sr.kg ? `${sr.kg}kg` : '—'} × {sr.reps || '—'}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+
+                      {/* Edit action bar */}
+                      {isEditing && (
+                        <div className="hist-edit-bar">
+                          <button className="btn-edit-hist" onClick={() => cancelEdit(s.id)}>Cancelar</button>
+                          <button className="btn-save-hist" onClick={() => saveEdit(s.id)}>Guardar</button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
+// ── Macros Tab ─────────────────────────────────────────
+const MACRO_DEFAULTS = { cals: 0, protein: 0, carbs: 0, fat: 0 };
+const MACRO_GOALS_DEFAULTS = { cals: 2000, protein: 150, carbs: 200, fat: 65 };
+
+function MacrosTab() {
+  const [intake, setIntake] = useState(() => load('macroIntake', MACRO_DEFAULTS));
+  const [goals, setGoals] = useState(() => load('macroGoals', MACRO_GOALS_DEFAULTS));
+  const [editGoals, setEditGoals] = useState(false);
+
+  const [addVals, setAddVals] = useState(MACRO_DEFAULTS);
+
+  useEffect(() => save('macroIntake', intake), [intake]);
+  useEffect(() => save('macroGoals', goals), [goals]);
+
+  const addMacros = () => {
+    setIntake(prev => ({
+      cals: prev.cals + (Number(addVals.cals) || 0),
+      protein: prev.protein + (Number(addVals.protein) || 0),
+      carbs: prev.carbs + (Number(addVals.carbs) || 0),
+      fat: prev.fat + (Number(addVals.fat) || 0),
+    }));
+    setAddVals(MACRO_DEFAULTS);
+  };
+
+  const reset = () => setIntake(MACRO_DEFAULTS);
+
+  const pct = key => Math.min(100, goals[key] > 0 ? Math.round((intake[key] / goals[key]) * 100) : 0);
+
+  const macros = [
+    { key: 'cals', label: 'Calorías', unit: 'kcal' },
+    { key: 'protein', label: 'Proteína', unit: 'g' },
+    { key: 'carbs', label: 'Carbos', unit: 'g' },
+    { key: 'fat', label: 'Grasa', unit: 'g' },
+  ];
+
+  return (
+    <>
+      <div className="card">
+        <div className="card-header">
+          <span className="card-title">Consumo hoy</span>
+          <button className="btn btn-outline reset-btn" onClick={reset}>Reiniciar</button>
+        </div>
+        <div className="macro-grid">
+          {macros.map(({ key, label, unit }) => (
+            <div key={key} className="macro-cell">
+              <div className="macro-label">{label}</div>
+              <div className="macro-value">{intake[key]}</div>
+              <div className="macro-unit">{unit} / {goals[key]} {unit}</div>
+              <div className="macro-progress">
+                <div className="macro-progress-fill" style={{ width: `${pct(key)}%` }} />
+              </div>
+              <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                {pct(key)}%
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-title" style={{ marginBottom: 10 }}>Agregar comida</div>
+        <div className="macro-input-row">
+          {macros.map(({ key, label, unit }) => (
+            <div key={key} className="macro-row">
+              <div className="macro-row-label">{label} ({unit})</div>
+              <input
+                className="input"
+                type="number"
+                min="0"
+                placeholder="0"
+                value={addVals[key] || ''}
+                onChange={e => setAddVals(prev => ({ ...prev, [key]: e.target.value }))}
+              />
+            </div>
+          ))}
+          <button className="btn" style={{ marginTop: 4 }} onClick={addMacros}>
+            + Agregar
+          </button>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-header">
+          <span className="card-title">Objetivos</span>
+          <button
+            className="btn btn-outline reset-btn"
+            onClick={() => setEditGoals(v => !v)}
+          >
+            {editGoals ? 'Guardar' : 'Editar'}
+          </button>
+        </div>
+        {editGoals ? (
+          <div className="macro-input-row">
+            {macros.map(({ key, label, unit }) => (
+              <div key={key} className="macro-row">
+                <div className="macro-row-label">{label} ({unit})</div>
+                <input
+                  className="input"
+                  type="number"
+                  min="0"
+                  value={goals[key]}
+                  onChange={e => setGoals(prev => ({ ...prev, [key]: Number(e.target.value) || 0 }))}
+                />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="macro-grid">
+            {macros.map(({ key, label, unit }) => (
+              <div key={key} className="macro-cell">
+                <div className="macro-label">{label}</div>
+                <div className="macro-value">{goals[key]}</div>
+                <div className="macro-unit">{unit}/día</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+// ── App ────────────────────────────────────────────────
+function App() {
+  const [tab, setTab] = useState(() => load('activeTab', 'rutina'));
+  useEffect(() => save('activeTab', tab), [tab]);
+
+  return (
+    <div id="root">
+      <div className="header">
+        <h1>ENTRENA</h1>
+      </div>
+
+      <div className="tabs">
+        {[['rutina','Rutina'],['historico','Histórico'],['macros','Macros']].map(([key, label]) => (
+          <button
+            key={key}
+            className={`tab-btn ${tab === key ? 'active' : ''}`}
+            onClick={() => setTab(key)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="content">
+        {tab === 'rutina'    && <RutinaTab />}
+        {tab === 'historico' && <HistoricoTab />}
+        {tab === 'macros'    && <MacrosTab />}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
